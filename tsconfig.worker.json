@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": ["./worker-configuration.d.ts"],
+    "lib": ["ES2022"]
+  },
+  "include": ["worker/**/*.ts", "worker/**/*.d.ts", "worker-configuration.d.ts"]
+}

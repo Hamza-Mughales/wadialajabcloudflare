@@ -1,0 +1,4 @@
+# Cloudflare test secret. Always passes Turnstile checks.
+# Replace with the real secret before production:
+#   npx wrangler secret put TURNSTILE_SECRET_KEY
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
