@@ -17,7 +17,7 @@ export function fieldErrors(error: ZodError): Record<string, string> {
 
 export function jsonError(
   c: Context,
-  status: 400 | 413 | 429 | 500 | 503,
+  status: 400 | 401 | 404 | 413 | 429 | 500 | 503,
   error: string,
   extra?: { message?: string; fields?: Record<string, string> },
 ): Response {

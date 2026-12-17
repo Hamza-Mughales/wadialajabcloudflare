@@ -12,6 +12,7 @@ const browserGlobals = {
   HTMLInputElement: 'readonly',
   File: 'readonly',
   FormData: 'readonly',
+  URLSearchParams: 'readonly',
   Event: 'readonly',
   DragEvent: 'readonly',
 }

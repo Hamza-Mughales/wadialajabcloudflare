@@ -18,6 +18,8 @@ export const applications = sqliteTable('applications', {
   phone: text('phone').notNull(),
   description: text('description').notNull(),
   status: text('status').notNull().default('pending'),
+  adminNotes: text('admin_notes'),
+  reviewedAt: text('reviewed_at'),
   createdAt: text('created_at')
     .notNull()
     .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
