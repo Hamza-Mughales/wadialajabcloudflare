@@ -6,13 +6,13 @@ Arabic charity site for Wadi Al-Ajab, rebuilt as one Cloudflare Worker. Vue serv
 
 | Kept | Rewritten | Not carried over |
 | --- | --- | --- |
-| Home, apply, join, and both success pages | Blade views → Vue 3 | Filament admin, users, roles, and permissions |
+| Home, apply, join, and both success pages | Blade views → Vue 3 | Users, roles, and permissions |
 | Arabic RTL layout, branding, bank and Jaib details | Laravel controllers → Hono | Mock monthly SMS reminders |
 | Subscriber fields: name, phone, amount, email | SQLite → D1 + Drizzle | Laravel sessions, cache, and queues |
 | Medical request fields and JPG/PNG/PDF uploads | Local private files → private R2 | Language switcher (the public site was already Arabic only) |
-| Existing URLs: `/`, `/apply`, `/join`, success pages | | `/welcome` (Laravel placeholder) |
+| Existing URLs: `/`, `/apply`, `/join`, success pages | Filament `/admin` → Vue `/admin` | `/welcome` (Laravel placeholder) |
 
-There is no public way to list registrations. Staff read them with Wrangler, as described below. That replaces the Filament review screen without adding a new admin app.
+Staff review registrations at `/admin`: counts, the latest medical requests, status, notes, and private files. Monthly subscribers can be added and edited there too. One staff login replaces the old user and role tables. Monthly SMS reminders were mock data and are not included.
 
 The monthly amount must be at least 1. The old server allowed 0, while the form already required 1. Uploads are limited to 5 files, 5 MB each. The old page text said 10 MB, but Laravel rejected anything over 5 MB.
 
@@ -55,7 +55,7 @@ npm run cf-typegen  # Regenerate worker-configuration.d.ts
 
 ## API
 
-Both endpoints are same-origin. There is no CORS setup and no read API.
+Both public endpoints are same-origin. There is no CORS setup. Reading or changing submissions requires the admin session below.
 
 `POST /api/subscribers` JSON:
 
@@ -85,9 +85,28 @@ Success is `{ "ok": true }` with status 201. Failures look like:
 
 A hidden `company` field must stay empty. If it is filled, the API returns success and stores nothing.
 
+## Admin
+
+Open `/admin` and sign in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.dev.vars`. The example password is `change-me` with `admin@wadialajab.org`. Change both before a real deploy.
+
+The dashboard shows request and subscriber counts, how many requests are still pending, and the five newest requests. A request can change name, phone, description, and status (`pending`, `under_review`, `approved`, `rejected`, `completed`). Saving sets the review time and stores notes. Medical files can be previewed, downloaded, or added (JPG, PNG, or PDF, 5 files, 5 MB each). Deleting a request also deletes its files from R2.
+
+Subscribers can be added, edited, and deleted. The public site still has no list of registrations.
+
+The session cookie lasts 12 hours. Production:
+
+```bash
+npx wrangler secret put ADMIN_EMAIL
+npx wrangler secret put ADMIN_PASSWORD
+openssl rand -base64 32
+npx wrangler secret put ADMIN_SESSION_SECRET
+```
+
+Wrangler commands below still work for a backup or a direct query.
+
 ## Database
 
-Schema: `migrations/0001_init.sql`. Drizzle models: `worker/db/schema.ts`.
+Schema: `migrations/0001_init.sql` and `migrations/0002_admin_review.sql`. Drizzle models: `worker/db/schema.ts`.
 
 Apply locally:
 
@@ -156,6 +175,9 @@ npx wrangler login
 npx wrangler d1 create wadialajab
 npx wrangler r2 bucket create wadialajab-applications
 npx wrangler secret put TURNSTILE_SECRET_KEY
+npx wrangler secret put ADMIN_EMAIL
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put ADMIN_SESSION_SECRET
 ```
 
 Create a Turnstile widget for `wadialajab.org` in the Cloudflare dashboard. Put the site key in `.env` as `VITE_TURNSTILE_SITE_KEY` before `npm run build`. Put the secret in the Worker secret above. The site key is public. The secret is not.
@@ -183,10 +205,10 @@ Do this only when you are ready to replace whatever currently answers on `wadial
 ## Project layout
 
 ```text
-src/          Vue pages, layout, and styles
-worker/       Hono routes, Zod schemas, Drizzle models
-migrations/   D1 SQL
-public/       Logos, robots.txt, sitemap.xml
+src/              Vue pages, including src/pages/admin
+worker/           Hono routes, Zod schemas, Drizzle models
+migrations/       D1 SQL
+public/           Logos, robots.txt, sitemap.xml
 ```
 
 Static page content is in the Vue files. It is not loaded from the API.

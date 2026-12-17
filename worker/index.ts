@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { adminRoutes } from './routes/admin'
 import { applicationRoutes } from './routes/applications'
 import { subscriberRoutes } from './routes/subscribers'
 
@@ -19,6 +20,7 @@ app.onError((error, c) => {
 
 app.route('/api/subscribers', subscriberRoutes)
 app.route('/api/applications', applicationRoutes)
+app.route('/api/admin', adminRoutes)
 
 app.all('/api/*', (c) => {
   return c.json(

@@ -28,6 +28,16 @@ export function applyRouteMeta(route: RouteLocationNormalized): void {
   upsertMeta('meta[property="og:title"]', 'property', 'og:title', title)
   upsertMeta('meta[property="og:description"]', 'property', 'og:description', description)
 
+  const robots = document.head.querySelector('meta[name="robots"]')
+
+  if (route.meta.noindex === true) {
+    upsertMeta('meta[name="robots"]', 'name', 'robots', 'noindex, nofollow')
+    document.head.querySelector('link[rel="canonical"]')?.remove()
+    return
+  }
+
+  robots?.remove()
+
   let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
 
   if (!link) {
